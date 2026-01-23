@@ -25,6 +25,7 @@ import {
   Pin,
   Share2,
 } from "lucide-react"
+import { SmartOrganizeModal } from "@/components/smart-organize-modal"
 
 const suggestedFiles = [
   { id: "1", name: "CMC Media Kit Q1 2026", type: "PPTX", source: "Dropbox", thumbnail: true },
@@ -49,6 +50,7 @@ export function FilesHomeView({ onSelectFile }: FilesHomeViewProps) {
   const [searchQuery, setSearchQuery] = useState("")
   const [sortAsc, setSortAsc] = useState(true)
   const [activeFilter, setActiveFilter] = useState<"all" | "docs" | "outputs" | "links">("all")
+  const [organizeOpen, setOrganizeOpen] = useState(false)
 
   return (
     <div className="h-full flex flex-col bg-card">
@@ -95,9 +97,10 @@ export function FilesHomeView({ onSelectFile }: FilesHomeViewProps) {
                 variant="outline" 
                 size="sm" 
                 className="gap-1.5 text-[12px] h-7 px-2.5 bg-transparent"
+                onClick={() => setOrganizeOpen(true)}
               >
                 <Sparkles className="h-3.5 w-3.5 text-primary" />
-                Organize
+                Smart Organize
               </Button>
             </div>
             <div className="flex items-center gap-2">
@@ -318,6 +321,9 @@ export function FilesHomeView({ onSelectFile }: FilesHomeViewProps) {
           )}
         </div>
       </div>
+
+      {/* Smart Organize Modal */}
+      <SmartOrganizeModal open={organizeOpen} onOpenChange={setOrganizeOpen} />
     </div>
   )
 }

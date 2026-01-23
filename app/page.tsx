@@ -50,10 +50,30 @@ export default function HomePage() {
               setSelectedTask(null)
               setCurrentView("tasks")
             }}
+            onSelectChat={(chatId) => {
+              setSelectedTask(chatId)
+              setCurrentView("tasks-detail")
+            }}
+            onSelectTask={(taskId) => {
+              setSelectedTask(taskId)
+              setCurrentView("tasks-detail")
+            }}
+            onSelectFile={(fileId) => {
+              setSelectedFile(fileId)
+              setCurrentView("vault-files-detail")
+            }}
           />
         )
       case "new-workspace":
-        return <NewKnowledgeView />
+        return (
+          <NewKnowledgeView 
+            onBack={() => setCurrentView("workspace")}
+            onCreate={(workspaceId) => {
+              setSelectedWorkspace(workspaceId)
+              setCurrentView("workspace-detail")
+            }}
+          />
+        )
       case "vault-files":
         return (
           <FilesHomeView
@@ -116,7 +136,16 @@ export default function HomePage() {
           />
         )
       case "workspace-detail":
-        return <KnowledgeSpaceView notebookId={selectedWorkspace || ""} />
+        return (
+          <KnowledgeSpaceView 
+            notebookId={selectedWorkspace || ""} 
+            onBack={() => setCurrentView("workspace")}
+            onSelectFile={(fileId) => {
+              setSelectedFile(fileId)
+              setCurrentView("vault-files-detail")
+            }}
+          />
+        )
       case "tasks":
       case "tasks-detail":
         return (
@@ -125,6 +154,10 @@ export default function HomePage() {
             onSelectTask={(id) => {
               setSelectedTask(id)
               setCurrentView("tasks-detail")
+            }}
+            onSelectFile={(fileId) => {
+              setSelectedFile(fileId)
+              setCurrentView("vault-files-detail")
             }}
           />
         )

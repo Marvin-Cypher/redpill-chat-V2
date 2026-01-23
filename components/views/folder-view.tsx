@@ -19,7 +19,9 @@ import {
   FileText,
   ArrowLeft,
   Folder,
+  Sparkles,
 } from "lucide-react"
+import { SmartOrganizeModal } from "@/components/smart-organize-modal"
 
 const folderData: Record<string, { name: string; files: { id: string; name: string; type: string; size: string; thumbnail?: boolean }[] }> = {
   "folder-1": {
@@ -50,6 +52,7 @@ export function FolderView({ folderId, onSelectFile, onBack }: FolderViewProps) 
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
   const [searchQuery, setSearchQuery] = useState("")
   const [sortAsc, setSortAsc] = useState(true)
+  const [organizeOpen, setOrganizeOpen] = useState(false)
 
   const folder = folderData[folderId] || { name: "Folder", files: [] }
 
@@ -112,6 +115,15 @@ export function FolderView({ folderId, onSelectFile, onBack }: FolderViewProps) 
             </div>
             <Button variant="ghost" size="icon" className="h-7 w-7 ml-2">
               <Settings className="h-4 w-4 text-muted-foreground" />
+            </Button>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="gap-1.5 text-[12px] h-7 px-2.5 bg-transparent ml-2"
+              onClick={() => setOrganizeOpen(true)}
+            >
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
+              Smart Organize
             </Button>
             
             <div className="flex items-center gap-2 ml-auto">
@@ -252,6 +264,13 @@ export function FolderView({ folderId, onSelectFile, onBack }: FolderViewProps) 
           )}
         </div>
       </div>
+
+      {/* Smart Organize Modal */}
+      <SmartOrganizeModal 
+        open={organizeOpen} 
+        onOpenChange={setOrganizeOpen}
+        folderName={folder.name}
+      />
     </div>
   )
 }

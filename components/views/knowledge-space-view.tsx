@@ -34,11 +34,23 @@ import {
   ChevronDown,
   Folder,
   GripVertical,
+  ChevronLeft,
+  Square,
+  ArrowUp,
+  Paperclip,
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { 
+  RunHeader, 
+  ToolEventCard, 
+  ArtifactCard,
+  useAgentRun,
+} from "@/components/agent-runtime"
 
 interface KnowledgeSpaceViewProps {
   notebookId: string
+  onBack?: () => void
+  onSelectFile?: (fileId: string) => void
 }
 
 const mockSources = [
@@ -79,7 +91,7 @@ const recentRuns = [
   { title: "Audio overview generated", date: "2 days ago" },
 ]
 
-export function KnowledgeSpaceView({ notebookId }: KnowledgeSpaceViewProps) {
+export function KnowledgeSpaceView({ notebookId, onBack, onSelectFile }: KnowledgeSpaceViewProps) {
   const [showLeftPanel, setShowLeftPanel] = useState(true)
   const [showOutputs, setShowOutputs] = useState(true)
   const [leftPanelTab, setLeftPanelTab] = useState<"sources" | "files">("sources")
@@ -88,7 +100,27 @@ export function KnowledgeSpaceView({ notebookId }: KnowledgeSpaceViewProps) {
   const [isDraggingChat, setIsDraggingChat] = useState(false)
   const [isDraggingRun, setIsDraggingRun] = useState(false)
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set(["folder-ws-1"]))
+  const [submittedQuery, setSubmittedQuery] = useState<string | null>(null)
   const { toast } = useToast()
+  
+  // Agent run state
+  const { status, events, artifacts, simulateRun, stopRun } = useAgentRun()
+  
+  const handleSubmit = () => {
+    if (!message.trim()) return
+    setSubmittedQuery(message)
+    setMessage("")
+    simulateRun(message)
+  }
+  
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault()
+      handleSubmit()
+    }
+  }
+  
+  const isRunning = status !== "idle"
 
   const handleSourceDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -334,6 +366,11 @@ export function KnowledgeSpaceView({ notebookId }: KnowledgeSpaceViewProps) {
       >
         <div className="flex items-center justify-between h-11 px-4 border-b border-border">
           <div className="flex items-center gap-2">
+            {onBack && (
+              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onBack}>
+                <ChevronLeft className="h-4 w-4 text-muted-foreground" />
+              </Button>
+            )}
             {!showLeftPanel && (
               <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setShowLeftPanel(true)}>
                 <PanelLeftClose className="h-4 w-4 text-muted-foreground" />
@@ -342,6 +379,17 @@ export function KnowledgeSpaceView({ notebookId }: KnowledgeSpaceViewProps) {
             <h2 className="text-[13px] font-semibold text-foreground">Chat</h2>
           </div>
           <div className="flex items-center gap-1">
+            {isRunning && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 h-7 text-[11px] bg-transparent"
+                onClick={stopRun}
+              >
+                <Square className="h-3 w-3" />
+                Stop
+              </Button>
+            )}
             <Button variant="ghost" size="icon" className="h-7 w-7">
               <Share2 className="h-4 w-4 text-muted-foreground" />
             </Button>
@@ -354,6 +402,9 @@ export function KnowledgeSpaceView({ notebookId }: KnowledgeSpaceViewProps) {
           </div>
         </div>
 
+        {/* Run Header */}
+        <RunHeader status={status} onStop={stopRun} />
+
         {isDraggingChat && (
           <div className="p-4 bg-primary/10 border-b border-primary/20 text-center">
             <p className="text-[12px] text-primary font-medium">Drop to attach to chat</p>
@@ -361,66 +412,137 @@ export function KnowledgeSpaceView({ notebookId }: KnowledgeSpaceViewProps) {
         )}
 
         <ScrollArea className="flex-1">
-          <div className="p-5 max-w-2xl mx-auto space-y-4">
-            <p className="text-[13px] leading-relaxed text-muted-foreground">
-              intelligent gateway for a vast network of AI resources.
-            </p>
-
-            <div>
-              <h3 className="text-[14px] font-semibold text-foreground mb-2">Unified Model Access</h3>
-              <p className="text-[13px] leading-relaxed text-foreground">
-                RedPill simplifies the complexity of using multiple AI providers by <strong>amalgamating over 200 models</strong>—including those from DeepSeek, Anthropic, OpenAI, Meta, and Mistral—into a <strong>single, seamless API</strong>{" "}
-                <span className="inline-flex items-center gap-1 text-[10px] text-primary bg-primary/10 px-1.5 py-0.5 rounded font-medium">
-                  <FileText className="h-2.5 w-2.5" /> source.pdf
-                </span>
+          {isRunning || artifacts.length > 0 ? (
+            /* Running / Completed State - Show Timeline */
+            <div className="p-5 max-w-2xl mx-auto space-y-4">
+              {/* User Message */}
+              {submittedQuery && (
+                <div className="flex gap-3">
+                  <div className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center flex-shrink-0">
+                    <span className="text-[11px] font-medium text-foreground">You</span>
+                  </div>
+                  <div className="flex-1 pt-1">
+                    <p className="text-[13px] text-foreground">{submittedQuery}</p>
+                  </div>
+                </div>
+              )}
+              
+              {/* Assistant Response with Tool Events */}
+              <div className="flex gap-3">
+                <div className="w-7 h-7 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
+                  <svg width="14" height="14" viewBox="0 0 48 48" fill="none">
+                    <ellipse cx="16" cy="20" rx="3" ry="4" className="fill-primary" />
+                    <ellipse cx="32" cy="20" rx="3" ry="4" className="fill-primary" />
+                    <path d="M18 28 Q24 33 30 28" className="stroke-primary" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+                  </svg>
+                </div>
+                <div className="flex-1 pt-1 space-y-3">
+                  {/* Status Text */}
+                  {status === "planning" && (
+                    <p className="text-[13px] text-muted-foreground italic">Planning approach...</p>
+                  )}
+                  {status === "running" && events.length === 0 && (
+                    <p className="text-[13px] text-muted-foreground italic">Starting...</p>
+                  )}
+                  
+                  {/* Tool Events */}
+                  {events.length > 0 && (
+                    <div className="space-y-2">
+                      {events.map((event) => (
+                        <ToolEventCard key={event.id} event={event} />
+                      ))}
+                    </div>
+                  )}
+                  
+                  {/* Response Text (when completed) */}
+                  {status === "completed" && (
+                    <div className="space-y-3">
+                      <p className="text-[13px] text-foreground leading-relaxed">
+                        Based on your workspace sources, I've analyzed the relevant documents and compiled the information you requested.
+                      </p>
+                    </div>
+                  )}
+                  
+                  {/* Artifacts */}
+                  {artifacts.length > 0 && (
+                    <div className="space-y-2 pt-2">
+                      {artifacts.map((artifact) => (
+                        <ArtifactCard 
+                          key={artifact.id} 
+                          artifact={artifact}
+                          onOpen={() => onSelectFile?.(artifact.id)}
+                          onPin={() => toast({ title: "Pinned", description: `${artifact.title} pinned` })}
+                          onShare={() => toast({ title: "Share", description: "Share dialog would open" })}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Idle State - Show existing content */
+            <div className="p-5 max-w-2xl mx-auto space-y-4">
+              <p className="text-[13px] leading-relaxed text-muted-foreground">
+                intelligent gateway for a vast network of AI resources.
               </p>
-            </div>
 
-            <ul className="space-y-2.5 text-[13px]">
-              <li className="flex gap-2">
-                <span className="text-muted-foreground mt-0.5">·</span>
-                <div className="text-foreground leading-relaxed">
-                  <strong>AI Node Contributions:</strong> The platform functions by allowing AI Nodes to contribute their own LLM service resources{" "}
+              <div>
+                <h3 className="text-[14px] font-semibold text-foreground mb-2">Unified Model Access</h3>
+                <p className="text-[13px] leading-relaxed text-foreground">
+                  RedPill simplifies the complexity of using multiple AI providers by <strong>amalgamating over 200 models</strong>—including those from DeepSeek, Anthropic, OpenAI, Meta, and Mistral—into a <strong>single, seamless API</strong>{" "}
                   <span className="inline-flex items-center gap-1 text-[10px] text-primary bg-primary/10 px-1.5 py-0.5 rounded font-medium">
-                    <FileText className="h-2.5 w-2.5" /> intro.md
+                    <FileText className="h-2.5 w-2.5" /> source.pdf
                   </span>
-                </div>
-              </li>
-              <li className="flex gap-2">
-                <span className="text-muted-foreground mt-0.5">·</span>
-                <div className="text-foreground leading-relaxed">
-                  <strong>OpenAI Compatibility:</strong> To make implementation effortless for developers, RedPill uses an <strong>OpenAI-compatible API structure</strong>{" "}
-                  <span className="inline-flex items-center gap-1 text-[10px] text-primary bg-primary/10 px-1.5 py-0.5 rounded font-medium">
-                    <FileText className="h-2.5 w-2.5" /> api-ref.md
-                  </span>
-                </div>
-              </li>
-            </ul>
+                </p>
+              </div>
 
-            <div className="flex items-center gap-1 pt-3">
-              <Button variant="ghost" size="sm" className="gap-1.5 h-7 text-[11px] text-muted-foreground hover:text-foreground">
-                <Bookmark className="h-3 w-3" />
-                Save
-              </Button>
-              <Button variant="ghost" size="sm" className="gap-1.5 h-7 text-[11px] text-muted-foreground hover:text-foreground">
-                <Plus className="h-3 w-3" />
-                Add to Outputs
-              </Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground">
-                <Copy className="h-3 w-3" />
-              </Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground">
-                <ThumbsUp className="h-3 w-3" />
-              </Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground">
-                <ThumbsDown className="h-3 w-3" />
-              </Button>
-            </div>
+              <ul className="space-y-2.5 text-[13px]">
+                <li className="flex gap-2">
+                  <span className="text-muted-foreground mt-0.5">·</span>
+                  <div className="text-foreground leading-relaxed">
+                    <strong>AI Node Contributions:</strong> The platform functions by allowing AI Nodes to contribute their own LLM service resources{" "}
+                    <span className="inline-flex items-center gap-1 text-[10px] text-primary bg-primary/10 px-1.5 py-0.5 rounded font-medium">
+                      <FileText className="h-2.5 w-2.5" /> intro.md
+                    </span>
+                  </div>
+                </li>
+                <li className="flex gap-2">
+                  <span className="text-muted-foreground mt-0.5">·</span>
+                  <div className="text-foreground leading-relaxed">
+                    <strong>OpenAI Compatibility:</strong> To make implementation effortless for developers, RedPill uses an <strong>OpenAI-compatible API structure</strong>{" "}
+                    <span className="inline-flex items-center gap-1 text-[10px] text-primary bg-primary/10 px-1.5 py-0.5 rounded font-medium">
+                      <FileText className="h-2.5 w-2.5" /> api-ref.md
+                    </span>
+                  </div>
+                </li>
+              </ul>
 
-            <div className="text-center text-[11px] text-muted-foreground pt-1">
-              Today · 3:27 PM
+              <div className="flex items-center gap-1 pt-3">
+                <Button variant="ghost" size="sm" className="gap-1.5 h-7 text-[11px] text-muted-foreground hover:text-foreground">
+                  <Bookmark className="h-3 w-3" />
+                  Save
+                </Button>
+                <Button variant="ghost" size="sm" className="gap-1.5 h-7 text-[11px] text-muted-foreground hover:text-foreground">
+                  <Plus className="h-3 w-3" />
+                  Add to Outputs
+                </Button>
+                <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground">
+                  <Copy className="h-3 w-3" />
+                </Button>
+                <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground">
+                  <ThumbsUp className="h-3 w-3" />
+                </Button>
+                <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground">
+                  <ThumbsDown className="h-3 w-3" />
+                </Button>
+              </div>
+
+              <div className="text-center text-[11px] text-muted-foreground pt-1">
+                Today · 3:27 PM
+              </div>
             </div>
-          </div>
+          )}
         </ScrollArea>
 
         <div className="border-t border-border p-3">
@@ -457,13 +579,19 @@ export function KnowledgeSpaceView({ notebookId }: KnowledgeSpaceViewProps) {
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Start typing..."
                 className="pr-20 h-9 rounded-lg text-[13px]"
+                onKeyDown={handleKeyDown}
               />
               <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
                 <Button variant="ghost" size="icon" className="h-7 w-7">
-                  <Plus className="h-3.5 w-3.5 text-muted-foreground" />
+                  <Paperclip className="h-3.5 w-3.5 text-muted-foreground" />
                 </Button>
-                <Button variant="ghost" size="icon" className="h-7 w-7">
-                  <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+                <Button 
+                  size="icon" 
+                  className="h-7 w-7 rounded-full bg-foreground hover:bg-foreground/80" 
+                  onClick={handleSubmit}
+                  disabled={!message.trim()}
+                >
+                  <ArrowUp className="h-3.5 w-3.5" />
                 </Button>
               </div>
             </div>

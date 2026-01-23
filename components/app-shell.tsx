@@ -14,9 +14,11 @@ import {
   Folder,
   FileText,
   GripVertical,
+  Sparkles,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { SearchModal } from "./search-modal"
+import { SmartOrganizeModal } from "./smart-organize-modal"
 
 type View =
   | "new"
@@ -93,6 +95,8 @@ export function AppShell({
 }: AppShellProps) {
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set(["folder-1", "folder-2"]))
   const [searchOpen, setSearchOpen] = useState(false)
+  const [organizeOpen, setOrganizeOpen] = useState(false)
+  const [organizeFolderName, setOrganizeFolderName] = useState<string | undefined>(undefined)
 
   const isNewView = currentView.startsWith("new")
   const isWorkspaceView = currentView.startsWith("workspace")
@@ -189,13 +193,25 @@ export function AppShell({
       return (
         <div className="w-[200px] flex-shrink-0 border-r border-border bg-card overflow-hidden flex flex-col">
           <div className="flex-1 overflow-y-auto py-4 px-3">
-            <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
-              Library
-            </h3>
+            <div className="flex items-center justify-between mb-3 px-2">
+              <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                Library
+              </h3>
+              <button
+                onClick={() => {
+                  setOrganizeFolderName(undefined)
+                  setOrganizeOpen(true)
+                }}
+                className="flex items-center gap-1 text-[10px] text-primary hover:text-primary/80 transition-colors"
+              >
+                <Sparkles className="h-3 w-3" />
+                Organize
+              </button>
+            </div>
             <div className="space-y-0.5">
               {fileTree.map((folder) => (
                 <div key={folder.id}>
-                  <div className="flex items-center">
+                  <div className="flex items-center group">
                     <button
                       onClick={() => toggleFolder(folder.id)}
                       className="p-1 hover:bg-secondary rounded transition-colors"
@@ -217,6 +233,17 @@ export function AppShell({
                     >
                       <Folder className="h-4 w-4 text-amber-500" />
                       <span className="truncate">{folder.name}</span>
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setOrganizeFolderName(folder.name)
+                        setOrganizeOpen(true)
+                      }}
+                      className="p-1 rounded opacity-0 group-hover:opacity-100 hover:bg-secondary transition-all"
+                      title="Smart Organize"
+                    >
+                      <Sparkles className="h-3 w-3 text-primary" />
                     </button>
                   </div>
                   {expandedFolders.has(folder.id) && (
@@ -384,6 +411,13 @@ export function AppShell({
 
       {/* Search Modal */}
       <SearchModal open={searchOpen} onOpenChange={setSearchOpen} />
+
+      {/* Smart Organize Modal */}
+      <SmartOrganizeModal 
+        open={organizeOpen} 
+        onOpenChange={setOrganizeOpen} 
+        folderName={organizeFolderName}
+      />
     </div>
   )
 }

@@ -13,7 +13,13 @@ import {
   ArrowRight,
   Check,
   FileText,
+  ChevronLeft,
 } from "lucide-react"
+
+interface NewKnowledgeViewProps {
+  onBack?: () => void
+  onCreate?: (workspaceId: string) => void
+}
 
 // Real app integrations with SVG logos
 const integrations = [
@@ -64,7 +70,7 @@ const existingFiles = [
   { id: "6", name: "VERIFICATION_UPDATES_NEEDED", type: "MD", size: "6.61 KB", selected: false },
 ]
 
-export function NewKnowledgeView() {
+export function NewKnowledgeView({ onBack, onCreate }: NewKnowledgeViewProps) {
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedFiles, setSelectedFiles] = useState<Set<string>>(new Set(["2", "3", "4", "5"]))
   const [isDragging, setIsDragging] = useState(false)
@@ -130,6 +136,16 @@ export function NewKnowledgeView() {
     <div className="flex h-full bg-card">
       {/* Left: Create Form */}
       <div className="flex-1 p-8 overflow-y-auto max-w-3xl">
+        {/* Back Button */}
+        {onBack && (
+          <button
+            onClick={onBack}
+            className="flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground mb-4 transition-colors"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            Back
+          </button>
+        )}
         <h1 className="text-[32px] font-semibold mb-4 text-foreground">Create New Workspace</h1>
         <p className="text-[14px] text-muted-foreground mb-8">A focused brain for a specific project or topic. Add sources from your Library or connect new ones.</p>
 
@@ -265,6 +281,28 @@ export function NewKnowledgeView() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
+        </div>
+
+        {/* Create Button */}
+        <div className="flex items-center gap-3 mt-8">
+          <Button 
+            size="lg"
+            className="gap-2 text-[14px] px-6"
+            onClick={() => onCreate?.("new-workspace-" + Date.now())}
+          >
+            <Zap className="h-4 w-4" />
+            Create Workspace
+          </Button>
+          {onBack && (
+            <Button 
+              variant="outline"
+              size="lg"
+              className="text-[14px] px-6 bg-transparent"
+              onClick={onBack}
+            >
+              Cancel
+            </Button>
+          )}
         </div>
       </div>
 
