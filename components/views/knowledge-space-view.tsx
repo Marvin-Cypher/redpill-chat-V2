@@ -223,7 +223,7 @@ export function KnowledgeSpaceView({ notebookId, onBack, onSelectFile }: Knowled
                   Sources
                 </TabsTrigger>
                 <TabsTrigger value="files" className="text-[11px] h-7 px-3 data-[state=active]:bg-card">
-                  Workspace Files
+                  Brain Library
                 </TabsTrigger>
               </TabsList>
             </Tabs>
@@ -458,7 +458,7 @@ export function KnowledgeSpaceView({ notebookId, onBack, onSelectFile }: Knowled
                   {status === "completed" && (
                     <div className="space-y-3">
                       <p className="text-[13px] text-foreground leading-relaxed">
-                        Based on your workspace sources, I've analyzed the relevant documents and compiled the information you requested.
+                        Based on your Brain sources, I've analyzed the relevant documents and compiled the information you requested.
                       </p>
                     </div>
                   )}

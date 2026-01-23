@@ -99,7 +99,7 @@ export function ContextScopeSelector({
               <div className="flex-1">
                 <div className="flex items-center gap-1.5">
                   <FolderOpen className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span className="text-[12px] font-medium text-foreground">This Workspace</span>
+                  <span className="text-[12px] font-medium text-foreground">This Brain</span>
                 </div>
                 <p className="text-[10px] text-muted-foreground mt-0.5">
                   {workspaceName} sources and files

@@ -339,7 +339,7 @@ export function NewAIView({ onCreateWorkspace, onCreateTask, onSelectChat, onSel
                   >
                     <Zap className="h-3.5 w-3.5 text-primary" />
                     <div className="text-left">
-                      <span className="text-foreground block">Start a focused workspace</span>
+                      <span className="text-foreground block">Start a focused Brain</span>
                       <span className="text-[10px] text-muted-foreground">Pin sources, keep outputs, run deeper work</span>
                     </div>
                   </button>

@@ -146,8 +146,8 @@ export function NewKnowledgeView({ onBack, onCreate }: NewKnowledgeViewProps) {
             Back
           </button>
         )}
-        <h1 className="text-[32px] font-semibold mb-4 text-foreground">Create New Workspace</h1>
-        <p className="text-[14px] text-muted-foreground mb-8">A focused brain for a specific project or topic. Add sources from your Library or connect new ones.</p>
+        <h1 className="text-[32px] font-semibold mb-4 text-foreground">Create New Brain</h1>
+        <p className="text-[14px] text-muted-foreground mb-8">A focused space for a specific project or topic. Add sources from your Library or connect new ones.</p>
 
         {/* Web Search */}
         <div className="mb-8">
@@ -212,7 +212,7 @@ export function NewKnowledgeView({ onBack, onCreate }: NewKnowledgeViewProps) {
               </div>
               <div className="text-[11px] text-muted-foreground mt-2 flex items-center justify-center gap-1">
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                Your data stays private. Use it across chats, tasks, and workspaces.
+                Your data stays private. Use it across chats, tasks, and brains.
               </div>
             </div>
           </div>
@@ -291,7 +291,7 @@ export function NewKnowledgeView({ onBack, onCreate }: NewKnowledgeViewProps) {
             onClick={() => onCreate?.("new-workspace-" + Date.now())}
           >
             <Zap className="h-4 w-4" />
-            Create Workspace
+            Create Brain
           </Button>
           {onBack && (
             <Button 

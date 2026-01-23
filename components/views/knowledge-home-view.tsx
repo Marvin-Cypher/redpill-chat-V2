@@ -164,7 +164,7 @@ export function KnowledgeHomeView({ onSelectNotebook, onCreateNew }: KnowledgeHo
               <Plus className="h-5 w-5 text-muted-foreground" />
             </div>
             <div className="text-center">
-              <span className="text-[14px] font-medium text-foreground block">Start a focused workspace</span>
+              <span className="text-[14px] font-medium text-foreground block">Start a focused Brain</span>
               <span className="text-[11px] text-muted-foreground">Pin sources, keep outputs, run deeper work</span>
             </div>
           </button>

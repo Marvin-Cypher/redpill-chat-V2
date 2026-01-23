@@ -15,6 +15,7 @@ import {
   FileText,
   GripVertical,
   Sparkles,
+  Brain,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { SearchModal } from "./search-modal"
@@ -154,7 +155,7 @@ export function AppShell({
         <div className="w-[200px] flex-shrink-0 border-r border-border bg-card overflow-hidden flex flex-col">
           <div className="flex-1 overflow-y-auto py-4 px-3">
             <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
-              Workspaces
+              Brains
             </h3>
             <div className="space-y-0.5">
               {workspaceItems.map((item) => (
@@ -180,7 +181,7 @@ export function AppShell({
                 className="w-full flex items-center gap-2.5 py-2 px-3 rounded-lg text-[13px] text-muted-foreground hover:bg-secondary transition-all mt-2"
               >
                 <Plus className="h-4 w-4" />
-                <span>Create workspace</span>
+                <span>Create Brain</span>
               </button>
             </div>
           </div>
@@ -285,7 +286,7 @@ export function AppShell({
         <div className="w-[200px] flex-shrink-0 border-r border-border bg-card overflow-hidden flex flex-col">
           <div className="flex-1 overflow-y-auto py-4 px-3">
             <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
-              All Tasks
+              Agent Runs
             </h3>
             <div className="space-y-0.5">
               {taskHistoryItems.map((task) => (
@@ -339,7 +340,7 @@ export function AppShell({
             <span>NEW</span>
           </button>
 
-          {/* WORKSPACE */}
+          {/* BRAINS */}
           <button
             onClick={() => onViewChange("workspace")}
             className={cn(
@@ -349,8 +350,8 @@ export function AppShell({
                 : "text-muted-foreground hover:bg-secondary hover:text-foreground"
             )}
           >
-            <Layers className="h-5 w-5" strokeWidth={1.5} />
-            <span>Workspace</span>
+            <Brain className="h-5 w-5" strokeWidth={1.5} />
+            <span>Brains</span>
           </button>
 
           {/* LIBRARY */}
